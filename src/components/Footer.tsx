@@ -1,4 +1,5 @@
 import { Github, Linkedin } from "lucide-react";
+import PortfolioTerminal from "./PortfolioTerminal";
 
 const profiles = [
     {
@@ -18,6 +19,7 @@ export default async function Footer() {
                     © {new Date().getFullYear()} Cody Fingerson
                 </p>
                 <div className="flex gap-1">
+                    <PortfolioTerminal />
                     {profiles.map(({ name, href, icon: Icon }) => (
                         <a
                             key={name}
