@@ -39,7 +39,9 @@ import {
     TypeOfFunction,
 } from "./StandardLib";
 
-export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor<void> {
+export class Interpreter
+    implements ExpressionVisitor<unknown>, StatementVisitor<void>
+{
     readonly globals: Environment = new Environment();
     private environment: Environment = this.globals;
     private readonly outputHandler: (output: string) => void;
@@ -57,23 +59,14 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
         this.globals.define("typeof", new TypeOfFunction());
     }
 
-    public interpret(statements: Statement[] | null): void {
-        if (statements === null) {
-            console.error("Interpretation skipped due to parsing errors.");
-            throw new Error("Interpretation skipped due to parsing errors.");
-            return;
-        }
-
-        try {
-            for (const statement of statements) {
-                this.execute(statement);
-            }
-        } catch (error: unknown) {
-            this.reportRuntimeError(error);
-        }
+    public interpret(statements: Statement[]): void {
+        for (const statement of statements) this.execute(statement);
     }
 
-    public executeBlock(statements: Statement[], environment: Environment): void {
+    public executeBlock(
+        statements: Statement[],
+        environment: Environment,
+    ): void {
         const previous = this.environment;
         try {
             this.environment = environment;
@@ -163,7 +156,10 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
                 if (typeof left === "string" || typeof right === "string") {
                     return this.stringify(left) + this.stringify(right);
                 }
-                throw new RuntimeError(expr.operator, "Operands must be two numbers or two strings (or one string).");
+                throw new RuntimeError(
+                    expr.operator,
+                    "Operands must be two numbers or two strings (or one string).",
+                );
 
             case TokenType.MINUS:
                 this.checkNumberOperands(expr.operator, left, right);
@@ -203,7 +199,10 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
                 return !this.isEqual(left, right);
         }
 
-        throw new RuntimeError(expr.operator, `Unsupported binary operator '${expr.operator.lexeme}'.`);
+        throw new RuntimeError(
+            expr.operator,
+            `Unsupported binary operator '${expr.operator.lexeme}'.`,
+        );
     }
 
     public visitCallExpression(expr: Call): unknown {
@@ -221,7 +220,10 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
         const func: Callable = callee;
 
         if (args.length !== func.arity()) {
-            throw new RuntimeError(expr.paren, `Expected ${func.arity()} arguments but got ${args.length}.`);
+            throw new RuntimeError(
+                expr.paren,
+                `Expected ${func.arity()} arguments but got ${args.length}.`,
+            );
         }
 
         return func.call(this, args);
@@ -260,7 +262,10 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
                 return !this.isTruthy(right);
         }
 
-        throw new RuntimeError(expr.operator, `Unsupported unary operator '${expr.operator.lexeme}'.`);
+        throw new RuntimeError(
+            expr.operator,
+            `Unsupported unary operator '${expr.operator.lexeme}'.`,
+        );
     }
 
     public visitVariableExpression(expr: Variable): unknown {
@@ -297,27 +302,23 @@ export class Interpreter implements ExpressionVisitor<unknown>, StatementVisitor
 
     private checkNumberOperand(operator: Token, operand: unknown): void {
         if (typeof operand === "number") return;
-        throw new RuntimeError(operator, `Operand must be a number (got ${typeof operand}).`);
+        throw new RuntimeError(
+            operator,
+            `Operand must be a number (got ${typeof operand}).`,
+        );
     }
 
-    private checkNumberOperands(operator: Token, left: unknown, right: unknown): void {
+    private checkNumberOperands(
+        operator: Token,
+        left: unknown,
+        right: unknown,
+    ): void {
         if (typeof left === "number" && typeof right === "number") return;
         let message = "Operands must be numbers.";
-        if (typeof left !== "number") message += ` Left operand is ${typeof left}.`;
-        if (typeof right !== "number") message += ` Right operand is ${typeof right}.`;
+        if (typeof left !== "number")
+            message += ` Left operand is ${typeof left}.`;
+        if (typeof right !== "number")
+            message += ` Right operand is ${typeof right}.`;
         throw new RuntimeError(operator, message);
-    }
-
-    private reportRuntimeError(error: unknown): void {
-        if (error instanceof RuntimeError) {
-            console.error(error.message);
-            throw new RuntimeError(error.token, error.message);
-        } else if (error instanceof Error) {
-            console.error(`Unexpected JavaScript Error during interpretation: ${error.message}`);
-            console.error(error.stack);
-        } else {
-            console.error("An unknown error occurred during interpretation.");
-            console.error(error);
-        }
     }
 }

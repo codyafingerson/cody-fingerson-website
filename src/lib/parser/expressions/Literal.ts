@@ -11,7 +11,8 @@ export class Literal extends Expression {
 
     toString(): string {
         if (this.value === null) return "Literal { null }";
-        if (typeof this.value === "string") return `Literal { "${this.value}" }`;
+        if (typeof this.value === "string")
+            return `Literal { "${this.value}" }`;
         return `Literal { ${this.value} }`;
     }
 

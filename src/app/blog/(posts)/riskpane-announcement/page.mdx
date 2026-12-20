@@ -1,0 +1,82 @@
+import BlogImage from "../../BlogImage"
+import architecture from "./images/architecture-diagram.jpeg"
+import dashboard from "./images/dashboard_page.gif"
+import software from "./images/software_page.gif"
+import campaign from "./images/review_campaign.gif"
+import { riskpaneAnnouncement as post } from "../../posts"
+
+export const metadata = {
+    title: post.title,
+    description: post.description,
+    openGraph: {
+        type: "article",
+        title: post.title,
+        description: post.description,
+        publishedTime: post.date,
+        url: `/blog/${post.slug}`,
+    },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description },
+}
+
+# {post.title}
+
+<time dateTime={post.date} className="block font-mono text-sm text-foreground/65">December 18, 2026</time>
+
+I've spent the past year building **Riskpane**, a web app that helps teams review software before they buy it and keep track of security issues after they approve it. It's finally time to share what I've been working on!
+
+Say your team approved a piece of software six months ago. Today, you learn that attackers are exploiting a vulnerability in it. Who signed off on the original review? What did they know at the time? What can you do about the vulnerability now?
+
+I built Riskpane to bring those answers together. Teams can document their security assessment, see who approved a vendor, and revisit that decision as new information comes in.
+
+<BlogImage
+    src={dashboard}
+    alt="Scrolling through the Riskpane dashboard from review priorities to charts and the operational queue."
+    caption="The dashboard shows which reviews need attention."
+/>
+
+## Reviewing access
+
+Approving a tool is one decision. Figuring out who still needs access to it is another. In Riskpane, you can start an access review right from the software record.
+
+<BlogImage
+    src={campaign}
+    alt="Opening the access list for Google Chrome and filling out a new access review campaign in Riskpane."
+    caption="Setting up an access review for Google Chrome."
+/>
+
+## My favorite part of Riskpane
+
+The feature I'm proudest of is how Riskpane brings vulnerability data into the software inventory. It pulls in CVE records and information from CISA's [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog).
+
+When you open a software record, you can see which vulnerabilities CISA has flagged as exploited in the wild and read the remediation guidance right there. That's the part I like most. You can go from “We approved this six months ago” to “Here's what's changed” without leaving the record.
+
+<BlogImage
+    src={software}
+    alt="Selecting Google Chrome in the software inventory and exploring the tabs in its record."
+    caption="A tour of the Google Chrome record in Riskpane."
+/>
+
+## Under the hood
+
+I started Riskpane in December 2025 because I wanted a project that brought together three of my interests in tech — software engineering, cybersecurity, and infrastructure. I built it from the ground up with Next.js, TypeScript, and PostgreSQL.
+
+<BlogImage
+    src={architecture}
+    alt="A reverse proxy routes requests to Next.js on EC2. The app and background worker share PostgreSQL and connect to external services including NVD and CISA."
+    caption="How Riskpane handles web requests, background jobs, and deployments."
+/>
+
+Here are a few of the challenges I've worked through along the way.
+
+- Keeping each organization's data separate with PostgreSQL row-level security
+- Implementing role-based access control, multi-factor authentication, and audit logging
+- Running automated security assessments in the background
+- Building a REST API and integrating third-party services
+- Deploying with Docker and setting up CI/CD pipelines
+- Automating unit, integration, and end-to-end tests
+
+I'm keeping Riskpane closed source for now. I've learned a lot in the past year, and I'm excited to keep building it. If you've been on the hook for reviewing software at your organization, [I'd love to hear](mailto:cody@codyfingerson.com) how you handle the months after approval.
+
+---
+
+*Riskpane is an independent personal project. It has no affiliation with my employer.*

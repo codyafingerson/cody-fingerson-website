@@ -9,4 +9,15 @@ import { Logical } from "./Logical";
 import { Unary } from "./Unary";
 import { Variable } from "./Variable";
 
-export { Assign, Binary, Call, Expression, type ExpressionVisitor, Grouping, Literal, Logical, Unary, Variable };
+export {
+    Assign,
+    Binary,
+    Call,
+    Expression,
+    type ExpressionVisitor,
+    Grouping,
+    Literal,
+    Logical,
+    Unary,
+    Variable,
+};

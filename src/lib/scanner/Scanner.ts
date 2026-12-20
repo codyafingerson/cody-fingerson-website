@@ -10,7 +10,7 @@ export class Scanner {
     private start: number = 0;
     private current: number = 0;
     private line: number = 1;
-    private hasError: boolean = false;
+    readonly errors: string[] = [];
 
     private static readonly keywords: Readonly<Record<string, TokenType>> = {
         and: TokenType.AND,
@@ -47,7 +47,7 @@ export class Scanner {
         this.tokens.push(new Token(TokenType.EOF, "", null, this.line));
 
         // Return null if errors were found during scanning
-        if (this.hasError) {
+        if (this.errors.length) {
             return null;
         }
 
@@ -94,23 +94,34 @@ export class Scanner {
 
             // One or two character tokens.
             case "!":
-                this.addToken(this.match("=") ? TokenType.BANG_EQUAL : TokenType.BANG);
+                this.addToken(
+                    this.match("=") ? TokenType.BANG_EQUAL : TokenType.BANG,
+                );
                 break;
             case "=":
-                this.addToken(this.match("=") ? TokenType.EQUAL_EQUAL : TokenType.EQUAL);
+                this.addToken(
+                    this.match("=") ? TokenType.EQUAL_EQUAL : TokenType.EQUAL,
+                );
                 break;
             case "<":
-                this.addToken(this.match("=") ? TokenType.LESS_EQUAL : TokenType.LESS);
+                this.addToken(
+                    this.match("=") ? TokenType.LESS_EQUAL : TokenType.LESS,
+                );
                 break;
             case ">":
-                this.addToken(this.match("=") ? TokenType.GREATER_EQUAL : TokenType.GREATER);
+                this.addToken(
+                    this.match("=")
+                        ? TokenType.GREATER_EQUAL
+                        : TokenType.GREATER,
+                );
                 break;
 
             // Slash could be division or a comment.
             case "/":
                 if (this.match("/")) {
                     // A comment goes until the end of the line.
-                    while (this.peek() !== "\n" && !this.isAtEnd()) this.advance();
+                    while (this.peek() !== "\n" && !this.isAtEnd())
+                        this.advance();
                 } else {
                     this.addToken(TokenType.SLASH);
                 }
@@ -179,7 +190,10 @@ export class Scanner {
         while (this.peek() !== '"' && !this.isAtEnd()) {
             if (this.peek() === "\n") this.line++;
             // Handle escape sequences (basic example: \\ and \")
-            if (this.peek() === "\\" && (this.peekNext() === '"' || this.peekNext() === "\\")) {
+            if (
+                this.peek() === "\\" &&
+                (this.peekNext() === '"' || this.peekNext() === "\\")
+            ) {
                 this.advance(); // Consume the backslash
             }
             this.advance();
@@ -238,7 +252,11 @@ export class Scanner {
         }
 
         // Only override literal if it's specifically true, false, or null keyword
-        if (type === TokenType.TRUE || type === TokenType.FALSE || type === TokenType.NULL) {
+        if (
+            type === TokenType.TRUE ||
+            type === TokenType.FALSE ||
+            type === TokenType.NULL
+        ) {
             this.addToken(type, literal);
         } else {
             // For other keywords or identifiers, the literal is null
@@ -253,20 +271,17 @@ export class Scanner {
 
     private isAlpha(c: string): boolean {
         // Check if c is a single character before comparing
-        return c.length === 1 && ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_");
+        return (
+            c.length === 1 &&
+            ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_")
+        );
     }
 
     private isAlphaNumeric(c: string): boolean {
         return this.isAlpha(c) || this.isDigit(c);
     }
 
-    // Helper to report errors and set the error flag
     private report(message: string): void {
-        reportError(this.line, message);
-        this.hasError = true;
+        this.errors.push(`Line ${this.line}: ${message}`);
     }
-}
-
-function reportError(line: number, message: string): void {
-    console.error(`[line ${line}] Error: ${message}`);
 }

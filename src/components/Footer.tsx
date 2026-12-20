@@ -1,28 +1,39 @@
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { Github, Linkedin } from "lucide-react";
+import PortfolioTerminal from "./PortfolioTerminal";
 
-export default function Footer() {
+const profiles = [
+    {
+        name: "LinkedIn",
+        icon: Linkedin,
+        href: "https://www.linkedin.com/in/codyfingerson",
+    },
+    { name: "GitHub", icon: Github, href: "https://github.com/codyafingerson" },
+];
+
+export default async function Footer() {
+    "use cache";
     return (
-        <footer className="dark:bg-gray-900 dark:text-white text-center py-4">
-            <div className="container mx-auto flex flex-col items-center">
-                <div className="flex space-x-4 mb-2">
-                    <a
-                        href="https://github.com/codyafingerson"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-blue-400"
-                    >
-                        <FaGithub size={24} />
-                    </a>
-                    <a
-                        href="https://www.linkedin.com/in/codyfingerson"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-blue-400"
-                    >
-                        <FaLinkedin size={24} />
-                    </a>
+        <footer className="border-t border-foreground/10 font-sans text-sm">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+                <p className="text-foreground/70">
+                    © {new Date().getFullYear()} Cody Fingerson
+                </p>
+                <div className="flex gap-1">
+                    <PortfolioTerminal />
+                    {profiles.map(({ name, href, icon: Icon }) => (
+                        <a
+                            key={name}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={name}
+                            title={name}
+                            className="grid size-11 place-items-center rounded-full transition-colors hover:bg-foreground/10"
+                        >
+                            <Icon size={20} aria-hidden="true" />
+                        </a>
+                    ))}
                 </div>
-                <div>&copy; {new Date().getFullYear()} Cody A. Fingerson</div>
             </div>
         </footer>
     );

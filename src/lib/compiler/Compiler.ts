@@ -24,7 +24,9 @@ import {
 } from "../parser/statements";
 import { TokenType } from "../scanner/Token";
 
-export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementVisitor<string> {
+export class JavaScriptCompiler
+    implements ExpressionVisitor<string>, StatementVisitor<string>
+{
     private indentLevel: number = 0;
 
     /**
@@ -78,14 +80,14 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
     private generateBlockOrStmt(stmt: Statement): string {
         // If the statement is already a block, just generate it (visitor handles braces)
         if (stmt instanceof BlockStatement) {
-            return " " + stmt.accept(this); // Space before opening brace
+            return ` ${stmt.accept(this)}`; // Space before opening brace
         } else {
             // Otherwise, wrap the single statement in braces
             let code = " {\n";
             this.indentLevel++;
             code += this.generateStmt(stmt); // generateStmt adds indentation
             this.indentLevel--;
-            code += this.indent() + "}\n";
+            code += `${this.indent()}}\n`;
             return code;
         }
     }
@@ -99,7 +101,7 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
             code += this.generateStmt(innerStmt); // Adds indentation
         }
         this.indentLevel--;
-        code += this.indent() + "}\n"; // Newline after block
+        code += `${this.indent()}}\n`; // Newline after block
         return code;
     }
 
@@ -111,11 +113,11 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
         } else {
             code += ` = null`; // Cosmo default init is null
         }
-        return code + ";\n"; // Terminate statement
+        return `${code};\n`; // Terminate statement
     }
 
     visitExpressionStatement(statement: ExpressionStatement): string {
-        return this.generateExpr(statement.expression) + ";\n"; // Terminate statement
+        return `${this.generateExpr(statement.expression)};\n`; // Terminate statement
     }
 
     visitFunctionStatement(statement: FunctionStatement): string {
@@ -127,7 +129,7 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
             bodyCode += this.generateStmt(bodyStmt);
         }
         this.indentLevel--;
-        bodyCode += this.indent() + "}"; // Closing brace for body
+        bodyCode += `${this.indent()}}`; // Closing brace for body
         // Add newline after the function definition
         return `function ${statement.name.lexeme}(${params}) ${bodyCode}\n`;
     }
@@ -139,9 +141,11 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
         let code = `if (${conditionCode})${thenBranchCode}`; // thenBranchCode includes space and braces
 
         if (statement.elseBranch) {
-            const elseBranchCode = this.generateBlockOrStmt(statement.elseBranch);
+            const elseBranchCode = this.generateBlockOrStmt(
+                statement.elseBranch,
+            );
             // Remove trailing newline from thenBranchCode before adding else
-            code = code.trimEnd() + ` else ${elseBranchCode}`;
+            code = `${code.trimEnd()} else ${elseBranchCode}`;
         }
         // generateBlockOrStmt adds the final newline
         return code;
@@ -189,7 +193,9 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
 
     visitCallExpression(expr: Call): string {
         const calleeCode = this.generateExpr(expr.callee);
-        const argsCode = expr.args.map((arg) => this.generateExpr(arg)).join(", ");
+        const argsCode = expr.args
+            .map((arg) => this.generateExpr(arg))
+            .join(", ");
 
         // --- Handle Standard Library Translation ---
         // Check if the callee is a simple variable name matching a stdlib function
@@ -257,7 +263,11 @@ export class JavaScriptCompiler implements ExpressionVisitor<string>, StatementV
 
     visitUnaryExpression(expr: Unary): string {
         // Map Cosmo '!'/'not' to JS '!' and '-' to '-'
-        const operator = expr.operator.type === TokenType.BANG || expr.operator.type === TokenType.NOT ? "!" : "-";
+        const operator =
+            expr.operator.type === TokenType.BANG ||
+            expr.operator.type === TokenType.NOT
+                ? "!"
+                : "-";
         // Parenthesize operand for safety, e.g., !(a && b) or -(a + b)
         return `${operator}(${this.generateExpr(expr.right)})`;
     }

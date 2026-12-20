@@ -1,0 +1,56 @@
+import { websiteUpdate as post } from "../../posts"
+
+export const metadata = {
+    title: post.title,
+    description: post.description,
+    openGraph: {
+        type: "article",
+        title: post.title,
+        description: post.description,
+        publishedTime: post.date,
+        url: `/blog/${post.slug}`,
+    },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description },
+}
+
+# {post.title}
+
+<time dateTime={post.date} className="block font-mono text-sm text-foreground/65">December 17, 2026</time>
+
+I rebuilt my website, and my favorite part might be the tiny terminal in the footer. Open it and try this:
+
+```sh
+ls projects
+cat projects/cosmo.md
+cosmo output(6 * 7);
+```
+
+The first two commands let you look around my portfolio. The last one runs a line of code in a programming language I wrote. Getting those two projects to work together was one of the most fun parts of this update.
+
+## A new home for my work
+
+I brought my [projects](/#work), [work experience](/#experience), skills, and [background](/#about) together on the homepage. The three projects I picked give you a pretty good idea of what I like to spend my time on. There's Riskpane for software security, my home lab for systems administration and networking, and Cosmo for programming language design.
+
+The terminal reads from the same TypeScript file as the homepage. When I update a project description, the corresponding Markdown file in the terminal changes too. I also added command history and a few extras you can find with `help`.
+
+## Bringing Cosmo back
+
+I brought back the interpreter and built a [Cosmo playground](/interpreter) where you can edit and run programs in your browser. If you're curious how an interpreter works, start with the Squares example. Change `n * n` to `n + n` and run it again.
+
+You can follow that one change through the scanner's tokens, the parser's syntax tree, and the JavaScript the compiler generates. I added a language guide and a grammar reference alongside the editor so you can look up the syntax as you go.
+
+The editor uses CodeMirror, and the interpreter runs in a Web Worker. If you accidentally write an infinite loop, the playground stops it after five seconds so you can get back to editing.
+
+## Rebuilding the site
+
+I moved the site from Vite and React Router to the Next.js App Router. The homepage, playground, and blog now share a layout with mobile navigation, a footer, and light and dark styles that follow your system settings.
+
+I switched from npm to Bun, set up Biome for formatting and linting, and updated the local development setup so I could test the site on my phone. I also added a sitemap, crawler instructions, app icons, a web manifest, and a preview image for shared links.
+
+## A place to write
+
+A project card can tell you what Riskpane does. It takes a little more room to show how someone goes from a software inventory to an access review. That's why I added this blog.
+
+I'm using MDX, which lets me write in Markdown and drop React components into the article. The [Riskpane announcement](/blog/riskpane-announcement) uses one of those components for three animated walkthroughs. You can open each one at full size to see the details.
+
+Each post gets its own page and sharing metadata. I keep the title, date, and summary in one list that also feeds the blog index and sitemap. Now I have a place to write about what I learn as I keep building these projects.

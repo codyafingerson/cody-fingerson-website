@@ -7,7 +7,11 @@ export class IfStatement extends Statement {
     readonly thenBranch: Statement;
     readonly elseBranch: Statement | null;
 
-    constructor(condition: Expression, thenBranch: Statement, elseBranch: Statement | null) {
+    constructor(
+        condition: Expression,
+        thenBranch: Statement,
+        elseBranch: Statement | null,
+    ) {
         super();
         this.condition = condition;
         this.thenBranch = thenBranch;

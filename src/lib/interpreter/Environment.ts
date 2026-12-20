@@ -61,6 +61,9 @@ export class Environment {
             return;
         }
 
-        throw new RuntimeError(name, `Undefined variable '${name.lexeme}' for assignment.`);
+        throw new RuntimeError(
+            name,
+            `Undefined variable '${name.lexeme}' for assignment.`,
+        );
     }
 }

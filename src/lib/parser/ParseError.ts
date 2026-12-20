@@ -5,7 +5,8 @@ export class ParseError extends Error {
     readonly token: Token;
 
     constructor(message: string, token: Token) {
-        const where = token.lexeme === "EOF" ? " at end" : ` at '${token.lexeme}'`;
+        const where =
+            token.lexeme === "EOF" ? " at end" : ` at '${token.lexeme}'`;
         super(`[Line ${token.line}] Error${where}: ${message}`);
         this.name = "ParseError";
         this.line = token.line;

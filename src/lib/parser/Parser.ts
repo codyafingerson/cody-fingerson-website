@@ -1,5 +1,15 @@
 import { type Token, TokenType } from "../scanner/Token";
-import { Assign, Binary, Call, type Expression, Grouping, Literal, Logical, Unary, Variable } from "./expressions";
+import {
+    Assign,
+    Binary,
+    Call,
+    type Expression,
+    Grouping,
+    Literal,
+    Logical,
+    Unary,
+    Variable,
+} from "./expressions";
 import { ParseError } from "./ParseError";
 import {
     BlockStatement,
@@ -13,17 +23,13 @@ import {
     WhileStatement,
 } from "./statements";
 
-function reportParseError(error: ParseError): void {
-    console.error(error.message);
-}
-
 /**
  * Parser class for converting an array of tokens into an abstract syntax tree (AST).
  */
 export class Parser {
     private readonly tokens: Token[];
     private current: number = 0;
-    private errors: ParseError[] = [];
+    readonly errors: ParseError[] = [];
 
     // Initialize the parser with a list of tokens.
     constructor(tokens: Token[]) {
@@ -35,7 +41,7 @@ export class Parser {
      * Returns null if any errors are encountered.
      */
     public parse(): Statement[] | null {
-        this.errors = [];
+        this.errors.length = 0;
         const statements: Statement[] = [];
         // Loop until all tokens are processed.
         while (!this.isAtEnd()) {
@@ -47,7 +53,6 @@ export class Parser {
 
         // If there were errors, report them and return null.
         if (this.errors.length > 0) {
-            this.errors.forEach(reportParseError);
             return null;
         }
 
@@ -58,14 +63,16 @@ export class Parser {
     private declaration(): Statement | null {
         try {
             // Check for function declaration.
-            if (this.match(TokenType.FUNC)) return this.functionDeclaration("function");
+            if (this.match(TokenType.FUNC))
+                return this.functionDeclaration("function");
             // Check for variable/creation declaration.
             if (this.match(TokenType.CREATE)) return this.varDeclaration();
             // Otherwise, parse as a statement.
             return this.statement();
         } catch (error: unknown) {
             // Synchronize parser state after an error.
-            this.synchronize(error);
+            if (!(error instanceof ParseError)) throw error;
+            this.synchronize();
             return null;
         }
     }
@@ -80,9 +87,17 @@ export class Parser {
         if (!this.check(TokenType.RIGHT_PAREN)) {
             do {
                 if (parameters.length >= 255) {
-                    this.error(this.peek(), "Can't have more than 255 parameters.");
+                    this.error(
+                        this.peek(),
+                        "Can't have more than 255 parameters.",
+                    );
                 }
-                parameters.push(this.consume(TokenType.IDENTIFIER, "Expect parameter name."));
+                parameters.push(
+                    this.consume(
+                        TokenType.IDENTIFIER,
+                        "Expect parameter name.",
+                    ),
+                );
             } while (this.match(TokenType.COMMA));
         }
         this.consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters.");
@@ -96,7 +111,10 @@ export class Parser {
     // Parses a variable declaration (via CREATE keyword).
     private varDeclaration(): Statement {
         // Get the variable name.
-        const name = this.consume(TokenType.IDENTIFIER, "Expect variable name.");
+        const name = this.consume(
+            TokenType.IDENTIFIER,
+            "Expect variable name.",
+        );
 
         let initializer: Expression | null = null;
         // If there is an initializer, parse the expression.
@@ -105,7 +123,10 @@ export class Parser {
         }
 
         // Consume the semicolon at the end of the declaration.
-        this.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.");
+        this.consume(
+            TokenType.SEMICOLON,
+            "Expect ';' after variable declaration.",
+        );
         return new CreateStatement(name, initializer);
     }
 
@@ -116,7 +137,8 @@ export class Parser {
         if (this.match(TokenType.OUTPUT)) return this.outputStatement();
         if (this.match(TokenType.RETURN)) return this.returnStatement();
         if (this.match(TokenType.WHILE)) return this.whileStatement();
-        if (this.match(TokenType.LEFT_BRACE)) return new BlockStatement(this.block());
+        if (this.match(TokenType.LEFT_BRACE))
+            return new BlockStatement(this.block());
 
         // Fallback to parsing an expression followed by a semicolon.
         return this.expressionStatement();
@@ -173,7 +195,10 @@ export class Parser {
 
         // If an increment exists, append it to the end of the body.
         if (increment !== null) {
-            body = new BlockStatement([body, new ExpressionStatement(increment)]);
+            body = new BlockStatement([
+                body,
+                new ExpressionStatement(increment),
+            ]);
         }
 
         // If no condition is provided, default to true.
@@ -320,7 +345,14 @@ export class Parser {
     private comparison(): Expression {
         let expr = this.term();
 
-        while (this.match(TokenType.GREATER, TokenType.GREATER_EQUAL, TokenType.LESS, TokenType.LESS_EQUAL)) {
+        while (
+            this.match(
+                TokenType.GREATER,
+                TokenType.GREATER_EQUAL,
+                TokenType.LESS,
+                TokenType.LESS_EQUAL,
+            )
+        ) {
             const operator = this.previous();
             const right = this.term();
             expr = new Binary(expr, operator, right);
@@ -388,13 +420,19 @@ export class Parser {
         if (!this.check(TokenType.RIGHT_PAREN)) {
             do {
                 if (args.length >= 255) {
-                    this.error(this.peek(), "Can't have more than 255 arguments.");
+                    this.error(
+                        this.peek(),
+                        "Can't have more than 255 arguments.",
+                    );
                 }
                 args.push(this.expression());
             } while (this.match(TokenType.COMMA));
         }
 
-        const paren = this.consume(TokenType.RIGHT_PAREN, "Expect ')' after arguments.");
+        const paren = this.consume(
+            TokenType.RIGHT_PAREN,
+            "Expect ')' after arguments.",
+        );
 
         return new Call(callee, paren, args);
     }
@@ -480,8 +518,7 @@ export class Parser {
     }
 
     // Synchronizes the parser after encountering an error.
-    private synchronize(caughtError?: unknown): void {
-        console.log(`Synchronization started due to:`, caughtError);
+    private synchronize(): void {
         this.advance();
 
         // Continue advancing until a statement boundary is found.
