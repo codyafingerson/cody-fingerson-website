@@ -66,6 +66,15 @@ export default function Navbar() {
                     id="navigation-links"
                     className={`${open ? "flex" : "hidden"} w-full flex-col items-start gap-5 pb-6 text-sm font-medium md:flex md:w-auto md:flex-row md:items-center md:gap-8 md:pb-0`}
                 >
+                    <li>
+                        <Link
+                            href="/blog"
+                            onClick={() => setOpen(false)}
+                            className="text-foreground/70 hover:text-foreground"
+                        >
+                            Blog
+                        </Link>
+                    </li>
                     {links.map((label) => (
                         <li key={label}>
                             <Link
