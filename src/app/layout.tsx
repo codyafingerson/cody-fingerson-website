@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 import Container from "../components/Container";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
     },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html
             lang="en"
@@ -56,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Navbar />
                 <Container>{children}</Container>
                 <Footer />
+                <Analytics />
             </body>
         </html>
     );
