@@ -12,9 +12,9 @@ export default function HomePage() {
                         Bozeman, Montana
                     </p>
                     <h1 className="mt-4 text-5xl font-semibold tracking-tighter sm:text-6xl lg:text-7xl">
-                        I'm Cody Fingerson
+                        Hi, I'm Cody
                         <span className="text-blue-600 dark:text-blue-400">
-                            .
+                            !
                         </span>
                     </h1>
                     <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/75 sm:text-xl">
@@ -58,7 +58,7 @@ export default function HomePage() {
                         ({ title, icon: Icon, stack, description, href }) => (
                             <article
                                 key={title}
-                                className="flex flex-col rounded-2xl border border-foreground/10 bg-foreground/2 p-6"
+                                className="relative flex flex-col rounded-2xl border border-foreground/10 bg-foreground/2 p-6"
                             >
                                 <Icon
                                     size={28}
@@ -67,24 +67,23 @@ export default function HomePage() {
                                     className="text-blue-700 dark:text-blue-400"
                                 />
                                 <h3 className="mt-6 text-xl font-semibold tracking-tight">
-                                    {href ? (
-                                        <Link
-                                            className="inline-flex items-center gap-1 hover:text-blue-600 hover:underline underline-offset-4"
-                                            href={href}
-                                        >
-                                            {title}
-                                            <ArrowUpRight
-                                                size={18}
-                                                aria-hidden="true"
-                                            />
-                                        </Link>
-                                    ) : (
-                                        title
-                                    )}
+                                    {title}
                                 </h3>
                                 <p className="mt-3 mb-6 leading-7 text-foreground/75">
                                     {description}
                                 </p>
+                                {href && (
+                                    <Link
+                                        href={href}
+                                        className="mb-5 inline-flex items-center gap-1 self-start font-medium text-blue-700 underline underline-offset-4 after:absolute after:inset-0 after:rounded-2xl hover:decoration-2 focus-visible:after:ring-2 dark:text-blue-400"
+                                    >
+                                        Try {title} in the editor
+                                        <ArrowUpRight
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                )}
                                 <p className="mt-auto font-mono text-xs text-foreground/65">
                                     {stack}
                                 </p>

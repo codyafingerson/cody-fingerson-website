@@ -108,11 +108,11 @@ export const jobs = [
         company: "Livingston HealthCare",
         dates: "Oct 2019 - Jun 2021",
         role: "Certified Pharmacy Technician (CPhT)",
-        story: "I was the pharmacy’s go-to person for Omnicell automated medication dispensing cabinets. I had full administrative access, managed user accounts, and resolved dispensing errors to help keep medications available. I also helped prepare sterile IV medications, including monoclonal antibodies.",
+        story: "I was the pharmacy's go-to person for Omnicell automated medication dispensing cabinets. I had full administrative access, managed user accounts, and resolved dispensing errors to help keep medications available. I also helped prepare sterile IV medications, including monoclonal antibodies.",
     },
 ];
 
 export const about = [
-    "I’ve always been interested in computers, but some of my earliest hands-on experience with systems administration came from working in a hospital pharmacy. At Livingston HealthCare, I was the person my coworkers turned to when they needed access to an Omnicell cabinet or something went wrong with one.",
-    "Outside of work, I like building my own software, and playing with my dog, Rose.",
+    "I've always been curious about how computers and technology work. That curiosity followed me into my job at Livingston HealthCare, where I worked as a pharmacy technician and became the go-to person for anything related to our Omnicell cabinets, from managing user access to troubleshooting technical issues.",
+    "Even outside of work, I enjoy writing code and experimenting with technology. When I'm not behind a computer, you'll usually find me taking photos or spending time with my partner and our dog, Rose.",
 ];
